@@ -1,3 +1,12 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/github/explore/main/topics/ai/ai.png" width="120" />
+</p>
+
+<h2 align="center">Cough Detection using AudioResNet18 & Grad-CAM</h2>
+
+<p align="center">
+  Deep Learning System for Respiratory Disease Classification from Cough Audio
+</p>
 Cough Detection using AudioResNet18 and Grad-CAM
 
 A deep learning system for diagnosing respiratory conditions from cough audio recordings using a modified ResNet-18 architecture, mel-spectrogram features, and Grad-CAM interpretability.
