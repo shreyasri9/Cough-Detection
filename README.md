@@ -1,179 +1,186 @@
-AI Respiratory Cough Classification System
+Cough Detection using AudioResNet18 and Grad-CAM
 
-A complete end-to-end system for diagnosing respiratory conditions from cough audio using deep learning.
-This project includes dataset preprocessing, AudioResNet18-based training, Grad-CAM explainability, model evaluation, Flask API deployment, and a Streamlit web interface for interactive use.
+A deep learning system for diagnosing respiratory conditions from cough audio recordings using a modified ResNet-18 architecture, mel-spectrogram features, and Grad-CAM interpretability.
 
-Project Overview
+1. Overview
 
-This system analyzes cough audio to classify the following respiratory conditions:
+This project implements an end-to-end AI pipeline capable of:
+Preprocessing cough audio into mel-spectrograms
+Training a CNN-based classifier (AudioResNet18)
+Deploying predictions via a Flask API
+Visualizing model attention using Grad-CAM
+Providing a Streamlit web interface for recording or uploading audio
+Delivering clinical-style summaries of predictions
+The system classifies coughs into eight conditions:
 Asthma
-Bronchial Irritation
+Bronchial irritation
 COPD
-COVID-Negative
-COVID-Positive
-COVID-Unknown
+COVID-19 Negative
+COVID-19 Positive
+COVID-19 Unknown
 Healthy
 Pneumonia
 
-It converts raw audio into mel-spectrograms, applies a modified ResNet18 architecture for feature extraction, uses Grad-CAM for explainability, and exposes predictions through both an API and a web UI.
+2. System Architecture
+The project uses the following layered architecture:
 
-Key Features
+2.1 Data Layer
+Input: Raw .wav/.mp3 cough audio
+Preprocessing: Resampling, mel-spectrogram extraction, normalization
+Augmentations: Padding/truncation to fixed length
 
-Core Model
+2.2 Feature Extraction
+Mel-spectrogram (128 × 400)
+Optionally log-scaled mel-spectrogram
 
-Based on AudioResNet18 (ResNet18 adapted for spectrogram input).
-Accepts standardized mel-spectrograms of size 1 × 128 × 400.
-Trained using cross-entropy loss with Adam optimizer.
-Includes frequency and time masking for data augmentation.
+2.3 Model Architecture
+A modified ResNet-18 backbone trained on spectrogram images:
+Input: (1 × 128 × 400) spectrogram
+Stem: 7×7 conv + maxpool
+Convolutional blocks (residual)
+Global average pooling
+Fully connected classifier
+Softmax over 8 classes
 
-Explainability
+2.4 Explainability (Grad-CAM)
+Grad-CAM highlights time–frequency regions that influence the model’s decision:
+Gradients from final convolutional layer
+Channel-wise average weighting
+Heatmap overlayed on spectrogram
 
-Integrated Grad-CAM visualization.
-Highlights critical frequency-time regions influencing predictions.
-Helps interpret airflow patterns, turbulence, and resonance characteristics.
+2.5 Deployment Pipeline
+Flask backend receives an audio file
+Preprocess → Inference → Generate spectrograms & Grad-CAM
+Returns JSON with diagnosis, probabilities, file paths, and medical summary
+Streamlit UI handles uploading/recording and visualizes results
 
-Deployment
-
-Flask API for real-time inference at /predict.
-
-Streamlit Web App with:
-Audio upload
-Live microphone recording
-Probability bars
-Spectrogram visualization
-Grad-CAM heatmaps
-Doctor-style report summaries
-
-Evaluation
-
-Macro F1: 0.7789
-Micro F1: 0.9000
-Per-class F1, precision, recall available in evaluation report.
-Confusion matrix generated for all 8 classes.
-
-Directory Structure
-
-project/
+3. Directory Structure
+Cough-Detection/
 │
 ├── src/
-│   ├── train.py                  # Training script
-│   ├── model.py                  # AudioResNet18 implementation
-│   ├── dataset.py                # MelSpectrogram dataset loader
-│   ├── utils.py                  # Audio preprocessing, spectrogram tools
-│   ├── predict.py                # End-to-end inference + Grad-CAM
-│   ├── api_server.py             # Flask API server
-│   ├── web_app.py                # Streamlit UI
-│   ├── compute_f1.py             # Evaluation metrics
-│   ├── prepare_dataset.py        # Dataset processing and folder creation
-│   └── config.py                 # Configurations and paths
+│   ├── api_server.py          # Flask backend
+│   ├── web_app.py             # Streamlit UI
+│   ├── model.py               # AudioResNet18 architecture
+│   ├── dataset.py             # Mel spectrogram dataset class
+│   ├── train.py               # Model training
+│   ├── eval.py                # Validation and metrics
+│   ├── compute_f1.py          # Full F1 score evaluation
+│   ├── predict.py             # Main inference logic + GradCAM
+│   ├── utils.py               # Audio preprocessing, helpers
+│   └── config.py              # Global settings and paths
 │
 ├── data/
-│   ├── train/                    # Preprocessed training data
-│   ├── val/                      # Validation data
-│   └── test/                     # Test data
+│   ├── train/
+│   ├── val/
+│   └── test/
 │
 ├── models/
-│   └── best_model.pth            # Saved trained model
+│   └── best_model.pth
 │
 ├── predictions/
-│   ├── mel.png                   # Spectrogram output
-│   ├── cam.png                   # Grad-CAM output
-│   └── evaluation_report.json    # F1 scores, confusion matrix, metrics
+│   ├── mel.png
+│   ├── cam.png
+│   └── evaluation_report.json
 │
 ├── README.md
 └── requirements.txt
 
-Installation
-1. Create Virtual Environment
+4. Installation & Requirements
+4.1 Create Virtual Environment
 python -m venv venv
-source venv/bin/activate      # Linux/Mac
-venv\Scripts\activate         # Windows
-
-2. Install Dependencies
+venv\Scripts\activate
+4.2 Install Dependencies
 pip install -r requirements.txt
 
-Training the Model
-
-Run:
+5. Training the Model
+To begin training:
 python src/train.py
 
-Outputs:
-Best model saved at: models/best_model.pth
-Training / validation accuracy printed per epoch
+Training outputs include:
+Accuracy & loss per epoch
+Best model saved to models/best_model.pth
+Validation accuracy auto-tracked
 
-Running Inference
-Local Test Script
-python src/test_predict.py
-
-Sample Output
-Predicted class
-Probability distribution
-Grad-CAM heatmap
-Mel-spectrogram
-Doctor summary
-
-Running the API
-
-Start the Flask server:
+6. Running the API
+Start Flask server:
 python src/api_server.py
 
-Send request using curl:
-curl -X POST -F "file=@sample.wav" http://127.0.0.1:5000/predict
+Default endpoint:
+http://127.0.0.1:5000/predict
 
-Running the Web App
+Send a request via cURL:
+curl.exe -X POST -F "file=@cough.wav" http://127.0.0.1:5000/predict
+
+7. Running the Streamlit Web App
 streamlit run src/web_app.py
 
-Features include:
-Audio file upload
-Live microphone recording
-Real-time prediction
-Acoustic visualizations
-Doctor-style summary
 
-Evaluation: F1 Score and Confusion Matrix
-Run:
+Features:
+Upload audio file
+Live microphone recording
+Model prediction
+Spectrogram visualization
+Grad-CAM heatmap
+Clinical-style explanation
+
+8. Evaluation & Metrics
+Use:
 python src/compute_f1.py
 
 Outputs:
-Macro F1 score
-Micro F1 score
 Per-class precision, recall, F1
-Confusion matrix (stored in predictions/)
+Macro and micro F1
+Confusion matrix
+JSON evaluation export
 
-Methodology Summary
+Your results:
+Macro F1: 0.7789
+Micro F1: 0.9000
 
-Audio Acquisition
-Raw cough audio collected across 8 respiratory conditions.
+Best performance: COPD, Pneumonia, Asthma
+Worst performance: COVID-Unknown (very low dataset support)
 
-Preprocessing
-Resampling to 16 kHz
-Normalization
-Conversion to mel-spectrogram
-Padding/truncation to fixed length
+9. Results Visualization
+The system generates:
+Mel-spectrogram
+Grad-CAM heatmap
+Confidence probabilities
+Confusion matrix (optional)
 
-Feature Extraction using AudioResNet18
-Learnable filters capture temporal and spectral features
-Deep layers extract disease-relevant markers
-Final layer outputs multi-class probabilities
-
-Explainability via Grad-CAM
-Identifies influential regions in spectrogram
-Ensures transparency and medical interpretability
-
+10. Technologies Used
+Deep Learning
+PyTorch
+Torchvision
+ResNet18 backbone
+Grad-CAM for explainability
+Audio Processing
+Librosa
+Soundfile
 Deployment
-Flask API for programmatic access
-Streamlit frontend for user-facing diagnosis
+Flask
+Streamlit
+Requests
+Visualization
+Matplotlib
+Seaborn (optional)
+OpenCV
 
-Results Summary
+11. Key Advantages
 
-High performance across majority of classes.
-Strong discrimination for asthma, COPD, pneumonia, healthy, and COVID-negative.
-Lower performance for COVID-positive and COVID-unknown due to limited dataset size.
-Confusion matrix and F1 evaluation provided for detailed analysis.
+Works with noisy real-world cough audio
+Lightweight model suitable for CPU inference
+Explainable AI via Grad-CAM
+Multi-disease classification
+User-friendly Streamlit UI
 
-Future Improvements
+12. Limitations
+COVID-Unknown class has insufficient data
+Performance varies by microphone/environment
+Not a replacement for medical diagnosis
 
-Increase dataset for minority classes (COVID-positive, COVID-unknown).
-Introduce noise-robust training.
-Use transformer-based audio encoders for improved temporal modeling.
-Deploy using Docker or Cloud (AWS/GCP).
+13. Future Work
+Add larger and balanced datasets
+Integrate attention-based models (e.g., AST, PANNs)
+Improve Grad-CAM smoothing
+Add 3D and better spectrogram visualizations
+Deploy on mobile
