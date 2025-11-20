@@ -1,0 +1,14 @@
+torch
+torchvision
+torchaudio
+librosa
+numpy
+scikit-learn
+tqdm
+pydub
+soundfile
+matplotlib
+opencv-python
+streamlit
+streamlit-mic-recorder
+requests

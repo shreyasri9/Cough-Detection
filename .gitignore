@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual env
+venv/
+.env
+
+# Data and outputs
+data/
+predictions/
+uploads/
+results/
+models/*.pth
+
+# Streamlit
+.streamlit/
+
+# VSCode
+.vscode/
